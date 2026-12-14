@@ -81,3 +81,7 @@ motor.js confirma RNG determinístico guardado em rng, ajuste fixo por semente/c
   console.log(JSON.stringify({cena:cena.titulo,resultados},null,2));
 })();
 ```
+
+## Preparação operacional da tentativa definitiva
+Reconfirmados bônus positivos do duelo: apoio 20, lança 12, favoritosFracos 10, iniciativa 8, promessa 5 p.p., total bruto 55. Aliança útil mesmo para vitória individual. Preferência preliminar água/cura, condicionada a lealdade e benefícios concretos; não comprovada como ótima.
+Não prolongar auditoria indefinidamente. Antes da tentativa definitiva, usar partida descartável para três verificações: (1) globals Motor.criarMotor e ConteudoTributo, estado salvo versão 7 e cena não decidida; (2) previsão de escolha e comparação com resultado real; (3) comparação após continuar, incluindo transição e confirmação de que consulta não grava estado. Se passar, iniciar tentativa definitiva, usando motor original em cópias e análise estratégica de consequências futuras. Não garantir vitória global. Diagnóstico inicial somente leitura: consultar localStorage.getItem('ultimocanhao.partida'), versão, cena, rng, resultado e disponibilidade dos globals. Aguardando teste do usuário; nenhuma validação ao vivo realizada.
