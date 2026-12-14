@@ -52,3 +52,32 @@ Conhecimentos determinísticos nas cenas originais: fogo permite vala no incênd
 NoiteVigia: dormir primeiro cura18 e lealdade+1 garantidos salvo lealdade<2 e vivos<=12, quando ocorre traição com teste AGI6, dano30 ou morte. Vigiar custa8 saúde e dá lealdade+1. Ir embora pat-10.
 Ferido: matar e pegar mochila é mecanicamente garantido, comida+50 água+30, baixa, pat+12 se letal ou -8 caso contrário; curativo com medicina oferece dívida futura. Resgate: seguir andando evita dano, pat-8 e baixa (CAR-1 se proteger). Suprimentos sem saber: ignorar evita perda de patrocínio. Preferências dependem do estado.
 Auditoria parcial: ainda falta catálogo completo das variantes e validação prática do RNG. Não afirmar que escolhas originais valem para toda variante.
+
+## Variantes e previsão de escolhas
+motor.js confirma RNG determinístico guardado em rng, ajuste fixo por semente/cena/índice e ordenação de opções por marca. cenaAtual retorna id, titulo, texto, opcoes com i, rotulo, detalhe. escolher recebe índice interno i, não número visual. continuar executa transição, inclusive consumo e presentes. fim.venceu distingue vitória final e morte; flags.venceu indica vitória na arena. variantes.js descreve cinco alternativas narrativas por grupo, com regras vinculadas à posição interna; conferir montadores em conteudo-tributo.js, não memorizar posição visual. A previsão de uma cena não prova vitória global. Script abaixo usa motor original em cópias JSON, não grava estado nem clica; revisão estática apenas, requer validação em partida descartável e versão compatível. Não usar se globals indisponíveis.
+```js
+(() => {
+  const chave = 'ultimocanhao.partida';
+  const original = localStorage.getItem(chave);
+  if (!original) throw Error('Partida não encontrada');
+  const s = JSON.parse(original);
+  if (s.versao !== 7 || s.papel !== 'tributo' || s.fim || s.resultado !== null) throw Error('Estado incompatível ou cena já decidida');
+  const motor = window.Motor.criarMotor(window.ConteudoTributo);
+  const cena = motor.cenaAtual(s);
+  const resultados = cena.opcoes.map((o,n) => {
+    const copia = JSON.parse(original);
+    motor.escolher(copia,o.i);
+    const resultado = copia.resultado;
+    if (resultado === null) throw Error('Escolha não processada');
+    motor.continuar(copia);
+    return {opcao:n+1, indice:o.i, escolha:o.rotulo, resultado,
+      saude:copia.saude, agua:copia.agua, comida:copia.comida,
+      patrocinio:copia.patrocinio, itens:copia.itens, saberes:copia.saberes,
+      attrs:copia.attrs, aliado:copia.aliado, flags:copia.flags,
+      vivos:copia.vivos, dia:copia.dia, fim:copia.fim, proxima:copia.cena,
+      avisos:copia.avisos};
+  });
+  if (localStorage.getItem(chave) !== original) throw Error('Estado salvo mudou');
+  console.log(JSON.stringify({cena:cena.titulo,resultados},null,2));
+})();
+```
